@@ -60,6 +60,36 @@ On the held-out evaluation set, the spelled-out adapter reached **60/100 (60%)**
 
 These results are task-specific and should not be treated as a general model benchmark. For a reliable experiment, keep the test words separate from the training data and compare both accuracy and speed using the same evaluation procedure.
 
+## Training run
+
+The latest spelled-out training run used:
+
+| Setting | Value |
+|---|---|
+| Base model | `DeepSeek-R1-0528-Qwen3-8B` |
+| Method | QLoRA with LoRA adapters |
+| GPUs | 2 × NVIDIA T4 |
+| Dataset | 2,234 examples |
+| Epochs | 1 |
+| Steps | 140 |
+| Per-GPU batch size | 1 |
+| Gradient accumulation | 8 steps |
+| Effective batch size | 16 examples |
+| Training time | 17:48 |
+| Training loss | 1.17 → 0.59 |
+
+The loss dropped quickly and then stabilized near 0.59 during the run:
+
+```mermaid
+xychart-beta
+    title "QLoRA training loss"
+    x-axis "Step" [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140]
+    y-axis "Loss" 0.5 --> 1.3
+    line [1.170, 0.622, 0.613, 0.603, 0.609, 0.599, 0.595, 0.603, 0.603, 0.598, 0.599, 0.594, 0.596, 0.593]
+```
+
+The loss values above are from the Kaggle training log. Loss alone does not prove task accuracy, so the held-out evaluation notebook remains the source of truth for model quality.
+
 ## Using the adapter
 
 ```python
