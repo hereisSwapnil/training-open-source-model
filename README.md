@@ -90,6 +90,8 @@ xychart-beta
 
 The loss values above are from the Kaggle training log. Loss alone does not prove task accuracy, so the held-out evaluation notebook remains the source of truth for model quality.
 
+The exact extracted metrics are preserved in [`training_logs/spelled_qlora_run.txt`](./training_logs/spelled_qlora_run.txt).
+
 ## Using the adapter
 
 ```python

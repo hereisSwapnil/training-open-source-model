@@ -1,0 +1,32 @@
+Spelled-out QLoRA training run
+=============================
+
+Environment: Kaggle, 2 x NVIDIA T4 GPUs
+Base model: deepseek-ai/DeepSeek-R1-0528-Qwen3-8B
+Dataset: 2,234 examples
+Epochs: 1
+Final status: completed
+Output: /kaggle/working/letter-counting-lora
+
+ [140/140 17:48, Epoch 1/1]
+Step    Training Loss
+10      1.169727
+20      0.622442
+30      0.613128
+40      0.602730
+50      0.609373
+60      0.598789
+70      0.595376
+80      0.603441
+90      0.602788
+100     0.598118
+110     0.598553
+120     0.594430
+130     0.596096
+140     0.592994
+
+Saved LoRA adapter to /kaggle/working/letter-counting-lora
+
+Notes:
+- The duplicated progress table is expected because distributed training has two processes.
+- Hugging Face authentication, tokenizer, rope-parameter, and torch_dtype messages were warnings; training completed successfully.
