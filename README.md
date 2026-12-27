@@ -14,20 +14,20 @@ The example task is deliberately simple but difficult for language models: count
 
 ## Notebooks
 
-- [`model_benchmark.ipynb`](./model_benchmark.ipynb) — starts vLLM and benchmarks the base model.
-- [`generate_training_data.ipynb`](./generate_training_data.ipynb) — generates the supervised CSV data.
-- [`train_lora.ipynb`](./train_lora.ipynb) — trains the LoRA adapter with QLoRA on two GPUs.
-- [`benchmark_finetuned.ipynb`](./benchmark_finetuned.ipynb) — evaluates the trained adapter on unseen words.
+- [`01_benchmark_base_model.ipynb`](./01_benchmark_base_model.ipynb) — starts vLLM and benchmarks the base model.
+- [`02_generate_training_data.ipynb`](./02_generate_training_data.ipynb) — generates the supervised CSV data.
+- [`03_train_lora_qlora.ipynb`](./03_train_lora_qlora.ipynb) — trains the LoRA adapter with QLoRA on two GPUs.
+- [`04_evaluate_finetuned_model.ipynb`](./04_evaluate_finetuned_model.ipynb) — evaluates the trained adapter on unseen words.
 
 ## Quick start on Kaggle
 
 1. Create a Kaggle notebook and select **T4 x2**.
 2. Enable Internet access.
-3. Run `model_benchmark.ipynb` to establish a baseline.
-4. Run `generate_training_data.ipynb` and upload `letter_counting_spelled_train.csv` as a Kaggle Dataset.
-5. Attach that dataset to `train_lora.ipynb` and run the training notebook.
+3. Run `01_benchmark_base_model.ipynb` to establish a baseline.
+4. Run `02_generate_training_data.ipynb` and upload `letter_counting_spelled_train.csv` as a Kaggle Dataset.
+5. Attach that dataset to `03_train_lora_qlora.ipynb` and run the training notebook.
 6. Save `/kaggle/working/letter-counting-lora` as a Kaggle Dataset.
-7. Attach the adapter dataset to `benchmark_finetuned.ipynb` and run the evaluation.
+7. Attach the adapter dataset to `04_evaluate_finetuned_model.ipynb` and run the evaluation.
 
 ## LoRA and QLoRA
 
