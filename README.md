@@ -87,17 +87,35 @@ model = PeftModel.from_pretrained(base, adapter_path)
 model.eval()
 ```
 
-## Sharing the model
+## Project workflow
 
-For Kaggle users, publish the adapter folder as a Kaggle Dataset. For broader sharing, upload the adapter to the Hugging Face Hub. In both cases, document:
+```mermaid
+flowchart LR
+    A[DeepSeek-R1 base model] --> B[Benchmark with vLLM]
+    B --> C[Generate supervised CSV]
+    C --> D[QLoRA fine-tuning]
+    D --> E[LoRA adapter]
+    E --> F[Held-out evaluation]
+    F --> G[Compare accuracy and throughput]
+```
 
-- the base model name;
-- that this is a LoRA adapter;
-- the training-data format;
-- evaluation results;
-- the applicable model and dataset licenses.
+## Project structure
 
-Do not upload Hugging Face tokens, Kaggle credentials, or private data to this repository.
+```text
+01_benchmark_base_model.ipynb      Base-model benchmark
+02_generate_training_data.ipynb    Spelled-out dataset generator
+03_train_lora_qlora.ipynb          Two-GPU QLoRA training
+04_evaluate_finetuned_model.ipynb  Held-out evaluation
+letter_counting_spelled_train.csv  Training dataset
+```
+
+## Reproducibility notes
+
+- Use a Kaggle **T4 x2** accelerator for training.
+- Keep training words and evaluation words separate.
+- Compare the base and fine-tuned models with the same prompts and decoding settings.
+- Record accuracy, total runtime, average latency, throughput, and training loss.
+- The adapter is evaluated with the original DeepSeek base model; it is not a standalone full model.
 
 ## Repository
 
