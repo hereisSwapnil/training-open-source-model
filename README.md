@@ -1,0 +1,104 @@
+# Fine-tuning an Open-Source Model on Kaggle
+
+This project shows how to run, benchmark, and fine-tune `deepseek-ai/DeepSeek-R1-0528-Qwen3-8B` on Kaggle using free **T4 x2 GPUs**.
+
+The example task is deliberately simple but difficult for language models: counting a particular letter in a string.
+
+## What we built
+
+1. Run the base model locally with vLLM.
+2. Benchmark it with and without reasoning.
+3. Generate deterministic training data.
+4. Fine-tune with QLoRA across two GPUs.
+5. Evaluate the adapter on held-out words.
+
+## Notebooks
+
+- [`model_benchmark.ipynb`](./model_benchmark.ipynb) — starts vLLM and benchmarks the base model.
+- [`generate_training_data.ipynb`](./generate_training_data.ipynb) — generates the supervised CSV data.
+- [`train_lora.ipynb`](./train_lora.ipynb) — trains the LoRA adapter with QLoRA on two GPUs.
+- [`benchmark_finetuned.ipynb`](./benchmark_finetuned.ipynb) — evaluates the trained adapter on unseen words.
+
+## Quick start on Kaggle
+
+1. Create a Kaggle notebook and select **T4 x2**.
+2. Enable Internet access.
+3. Run `model_benchmark.ipynb` to establish a baseline.
+4. Run `generate_training_data.ipynb` and upload `letter_counting_spelled_train.csv` as a Kaggle Dataset.
+5. Attach that dataset to `train_lora.ipynb` and run the training notebook.
+6. Save `/kaggle/working/letter-counting-lora` as a Kaggle Dataset.
+7. Attach the adapter dataset to `benchmark_finetuned.ipynb` and run the evaluation.
+
+## LoRA and QLoRA
+
+**LoRA** (Low-Rank Adaptation) freezes the original model and trains small low-rank matrices attached to selected layers. This uses far fewer trainable parameters than full fine-tuning.
+
+**QLoRA** adds 4-bit quantization to the frozen base model:
+
+```text
+Base model: 4-bit and frozen
+LoRA layers: trainable
+```
+
+That combination makes an 8B model practical on Kaggle T4 GPUs. The saved result is an adapter, not a complete copy of the base model. Users need the base model and the adapter.
+
+## Training format
+
+The final dataset uses an explicit counting preview rather than only the final number:
+
+```text
+User: Count the number of 'a's in the word 'banana'.
+Assistant: b(0) a(1) n(1) a(2) n(2) a(3)
+Answer: 3
+```
+
+This gives the model a visible character-by-character procedure and works better for exact counting than asking it to output only `Answer: 3`.
+
+## Current results
+
+On the held-out evaluation set, the spelled-out adapter reached **60/100 (60%)**, compared with **40/100 (40%)** for the original benchmark configuration. The evaluation also reports latency and throughput.
+
+These results are task-specific and should not be treated as a general model benchmark. For a reliable experiment, keep the test words separate from the training data and compare both accuracy and speed using the same evaluation procedure.
+
+## Using the adapter
+
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from peft import PeftModel
+import torch
+
+base_name = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+adapter_path = "/path/to/letter-counting-lora"
+
+tokenizer = AutoTokenizer.from_pretrained(adapter_path)
+quantization = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_compute_dtype=torch.float16,
+    bnb_4bit_use_double_quant=True,
+)
+base = AutoModelForCausalLM.from_pretrained(
+    base_name,
+    quantization_config=quantization,
+    device_map="auto",
+    torch_dtype=torch.float16,
+)
+model = PeftModel.from_pretrained(base, adapter_path)
+model.eval()
+```
+
+## Sharing the model
+
+For Kaggle users, publish the adapter folder as a Kaggle Dataset. For broader sharing, upload the adapter to the Hugging Face Hub. In both cases, document:
+
+- the base model name;
+- that this is a LoRA adapter;
+- the training-data format;
+- evaluation results;
+- the applicable model and dataset licenses.
+
+Do not upload Hugging Face tokens, Kaggle credentials, or private data to this repository.
+
+## Repository
+
+GitHub: [hereisSwapnil/training-open-source-model](https://github.com/hereisSwapnil/training-open-source-model)
